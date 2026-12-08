@@ -35,6 +35,7 @@ jobs:
     uses: entur/gha-docker/.github/workflows/build.yml@v1
     with:
       image_name: prapp3
+      authenticate: false  # the public repo has no GCP identity
 
   docker-scan:
     needs: docker-build
