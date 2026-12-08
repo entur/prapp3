@@ -1,0 +1,32 @@
+# Go build output
+/prapp3
+/bin/
+*.exe
+*.test
+*.out
+coverage.*
+
+# Go workspace
+go.work
+go.work.sum
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfvars
+!terraform/env/*.tfvars
+!*.tfvars.example
+.terraform.lock.hcl.bak
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# IDEs / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store

@@ -1,6 +1,13 @@
 # prapp3
 
-Test app used by team-plattform.
+Test app used by team-plattform. A minimal Go HTTP service.
+
+## Develop
+
+```bash
+go test ./...
+go run ./cmd/prapp3
+```
 
 ## Licence
 

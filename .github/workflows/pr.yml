@@ -1,0 +1,55 @@
+name: PR
+
+on:
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+
+concurrency:
+  group: pr-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test ./...
+
+  docker-lint:
+    uses: entur/gha-docker/.github/workflows/lint.yml@v1
+
+  docker-build:
+    needs: [test, docker-lint]
+    uses: entur/gha-docker/.github/workflows/build.yml@v1
+    with:
+      image_name: prapp3
+
+  docker-scan:
+    needs: docker-build
+    uses: entur/gha-security/.github/workflows/docker-scan.yml@v2
+    with:
+      image_artifact: ${{ needs.docker-build.outputs.image_artifact }}
+
+  # Only a merge to main is handed over for push and deploy.
+  trigger-downstream-ci:
+    if: github.event_name == 'push'
+    needs: [test, docker-lint, docker-build]
+    permissions:
+      id-token: write
+    uses: entur/gha-workflow-dispatch/.github/workflows/dispatch.yml@f9c34ffe71ac333ff70409e7be41bf7fe94fdaa6  # v1.0.0
+    with:
+      workflow_type: build
+      target_repository: entur/prapp3-internal
+      payload: '{"artifact_name": "${{ needs.docker-build.outputs.image_artifact }}"}'
